@@ -1,0 +1,107 @@
+/* ==========================================================================
+   GLOBAL TYPOGRAPHY & BASE STYLES
+   ========================================================================== */
+body {
+    font-family: 'Inter', sans-serif;
+    color: #f3f4f6;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, .font-display {
+    font-family: 'Outfit', sans-serif;
+}
+
+.font-mono {
+    font-family: 'Geist Mono', monospace;
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+/* ==========================================================================
+   COLOR TOKENS
+   ========================================================================== */
+.gold-text, .gold-accent { color: #D4AF37; }
+.gold-border { border-color: rgba(212, 175, 55, 0.3); }
+.emerald-text, .emerald-accent { color: #06b6d4; }
+
+/* ==========================================================================
+   GLASSMORPHISM PANELS & CARDS
+   ========================================================================== */
+.glass-panel {
+    background: rgba(15, 15, 15, 0.7);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.glass-card {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+.glass-hud {
+    background: rgba(10, 10, 10, 0.4);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   BUTTONS & INPUTS
+   ========================================================================== */
+.btn-premium, .btn-play {
+    background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+    border: 1px solid rgba(139, 92, 246, 0.5);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn-premium { box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2); }
+.btn-premium:hover { box-shadow: 0 0 25px rgba(139, 92, 246, 0.4); }
+
+.btn-play { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+.btn-play:hover { box-shadow: 0 0 40px rgba(139, 92, 246, 0.5); }
+
+.input-premium {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.3s ease;
+}
+.input-premium:focus {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: #D4AF37;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+    outline: none;
+}
+
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
+.ambient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.4;
+    z-index: -1;
+    animation: float 10s infinite ease-in-out alternate;
+}
+
+@keyframes float {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(30px, -30px); }
+}
+
+.pulse-ring {
+    animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+@keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.5; }
+    100% { transform: scale(2); opacity: 0; }
+}

@@ -1,0 +1,180 @@
+.body-game {
+    background-color: #030712;
+    background-image: radial-gradient(circle at center, #1e1b4b 0%, #030712 80%);
+}
+
+/* ==========================================================================
+   DOMINO TILES (Traditional Black/Dark Glossy with White Dots)
+   ========================================================================== */
+.tile {
+    background: linear-gradient(135deg, #2a2d35 0%, #111317 100%);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.15);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+.tile:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 25px rgba(139, 92, 246, 0.35), inset 0 1px 1px rgba(255,255,255,0.2);
+}
+.tile-vertical { width: 44px; height: 88px; flex-direction: column; }
+.tile-horizontal { width: 88px; height: 44px; flex-direction: row; }
+
+.tile-divider {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+.tile-vertical .tile-divider { width: 80%; height: 2.5px; margin: 0 auto; }
+.tile-horizontal .tile-divider { height: 80%; width: 2.5px; margin: auto 0; }
+
+/* 3x3 Traditional Grid for Dot Placement */
+.half-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    padding: 3px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-items: center;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.5);
+    margin: auto;
+}
+
+/* Large Dot for Value 1 */
+.dot.dot-large {
+    width: 13px;
+    height: 13px;
+    box-shadow: 0 1.5px 3px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.5);
+}
+
+/* ==========================================================================
+   GAME ELEMENTS (Avatars, Timers)
+   ========================================================================== */
+.avatar-ring {
+    border: 3px solid rgba(255, 255, 255, 0.15);
+    transition: all 0.3s ease;
+}
+
+@keyframes turnGlowPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7);
+        border-color: #8b5cf6;
+    }
+    50% {
+        box-shadow: 0 0 25px 8px rgba(139, 92, 246, 0.5), inset 0 0 8px rgba(139, 92, 246, 0.3);
+        border-color: #a78bfa;
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+        border-color: #8b5cf6;
+    }
+}
+
+.avatar-ring.active-turn {
+    border-width: 4px;
+    animation: turnGlowPulse 1.5s infinite ease-in-out;
+}
+
+/* Custom Scrollbar for Board */
+#boardTiles::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+#boardTiles::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+}
+#boardTiles::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.2);
+    border-radius: 4px;
+}
+#boardTiles::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.4);
+}
+
+.timer-track { background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; height: 4px; }
+.timer-fill { background: #06b6d4; height: 100%; transition: width 1s linear; }
+.timer-fill.danger { background: #EF4444; }
+
+.ai-hint-glow {
+    animation: hintPulse 2s infinite;
+}
+
+@keyframes hintPulse {
+    0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(212, 175, 55, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+}
+
+/* ==========================================================================
+   MOBILE SCALING
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* Hanya kecilkan kartu yang ada di atas meja permainan (Board) */
+    #boardTiles .tile-vertical {
+        width: 32px !important;
+        height: 64px !important;
+        border-radius: 6px !important;
+    }
+    #boardTiles .tile-horizontal {
+        width: 64px !important;
+        height: 32px !important;
+        border-radius: 6px !important;
+    }
+    #boardTiles .tile-vertical .tile-divider {
+        height: 2px !important;
+    }
+    #boardTiles .tile-horizontal .tile-divider {
+        width: 2px !important;
+    }
+    #boardTiles .half-tile-grid {
+        padding: 1.5px !important;
+    }
+    #boardTiles .dot {
+        width: 5px !important;
+        height: 5px !important;
+    }
+    #boardTiles .dot.dot-large {
+        width: 9px !important;
+        height: 9px !important;
+    }
+
+    /* Kartu di tangan pemain disesuaikan ukurannya agar pas ketika berjumlah banyak (7 kartu) */
+    #handTiles .tile-vertical {
+        width: 36px !important;
+        height: 72px !important;
+        border-radius: 6px !important;
+    }
+    #handTiles .tile-vertical .tile-divider {
+        height: 2px !important;
+    }
+    #handTiles .half-tile-grid {
+        padding: 2px !important;
+    }
+    #handTiles .dot {
+        width: 6px !important;
+        height: 6px !important;
+    }
+    #handTiles .dot.dot-large {
+        width: 10px !important;
+        height: 10px !important;
+    }
+
+    .shuffle-card {
+        width: 35px !important;
+        height: 60px !important;
+    }
+}

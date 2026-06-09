@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaple Prestige | High Roller Table</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Inter:wght@400;500;600&family=Geist+Mono:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/game.css">
+    <style>
+        .shuffle-card {
+            position: absolute;
+            width: 45px;
+            height: 80px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+        .card-1 {
+            animation: shuffleLeft 1.2s infinite ease-in-out;
+            transform: rotate(-8deg);
+        }
+        .card-2 {
+            animation: shuffleRight 1.2s infinite ease-in-out;
+            transform: rotate(8deg);
+            animation-delay: 0.15s;
+        }
+        .card-3 {
+            animation: shuffleCenter 1.2s infinite ease-in-out;
+            transform: translateY(-5px);
+            animation-delay: 0.3s;
+        }
+
+        @keyframes shuffleLeft {
+            0%, 100% { transform: translate(0, 0) rotate(-8deg); z-index: 1; }
+            50% { transform: translate(-70px, -15px) rotate(-25deg); z-index: 5; }
+        }
+        @keyframes shuffleRight {
+            0%, 100% { transform: translate(0, 0) rotate(8deg); z-index: 2; }
+            50% { transform: translate(70px, 15px) rotate(25deg); z-index: 5; }
+        }
+        @keyframes shuffleCenter {
+            0%, 100% { transform: translate(0, -5px); z-index: 3; }
+            50% { transform: translate(0, -30px) scale(1.08); z-index: 5; }
+        }
+
+        @keyframes boardTileEnter {
+            0% {
+                opacity: 0;
+                transform: scale(1.6) translateY(-40px) rotate(-15deg);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(139, 92, 246, 0.8);
+                filter: brightness(2) blur(2px);
+            }
+            70% {
+                transform: scale(0.95) translateY(5px) rotate(3deg);
+                filter: brightness(1.2);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0) rotate(0deg);
+                filter: brightness(1) blur(0);
+            }
+        }
+        .animate-board-tile-enter {
+            animation: boardTileEnter 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes newPlayGlow {
+            0%, 100% {
+                box-shadow: 0 0 12px rgba(6, 182, 212, 0.7), inset 0 1px 1px rgba(255,255,255,0.2);
+                border-color: rgba(6, 182, 212, 0.8);
+            }
+            50% {
+                box-shadow: 0 0 22px rgba(139, 92, 246, 0.8), inset 0 1px 1px rgba(255,255,255,0.3);
+                border-color: rgba(139, 92, 246, 0.9);
+            }
+        }
+        .newly-played-card {
+            animation: boardTileEnter 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, newPlayGlow 2s infinite ease-in-out;
+        }
+        .left-end-card {
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.9) !important;
+            border: 2px solid rgba(6, 182, 212, 1) !important;
+        }
+        .right-end-card {
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.9) !important;
+            border: 2px solid rgba(168, 85, 247, 1) !important;
+        }
+        .timer-fill {
+            transition: width 0.1s linear, background-color 0.3s ease !important;
+        }
+        .timer-fill.danger {
+            background-color: #ef4444 !important;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.8) !important;
+        }
+    </style>
+</head>
+<body class="body-game w-screen h-screen relative flex flex-col justify-between p-6">
+
+    <!-- Top HUD -->
+    <header class="flex justify-between items-start z-10 w-full">
+        <div class="glass-hud px-3 py-2 md:px-6 md:py-3 rounded-full flex items-center gap-3 md:gap-6 shadow-lg text-[10px] md:text-sm">
+            <div class="flex flex-col">
+                <span class="text-[8px] md:text-[10px] text-gray-400 uppercase tracking-widest font-bold">Match ID</span>
+                <span id="roomIdDisplay" class="font-mono text-xs md:text-sm gold-text font-bold flex items-center gap-1">...</span>
+            </div>
+            <div class="w-px h-6 md:h-8 bg-white/10"></div>
+            <div class="flex flex-col max-w-[120px] md:max-w-none overflow-hidden">
+                <span class="text-[8px] md:text-[10px] text-gray-400 uppercase tracking-widest font-bold">Info</span>
+                <span id="turnInfoDisplay" class="font-mono text-xs md:text-sm text-white font-bold truncate">Menunggu...</span>
+            </div>
+            <div class="w-px h-6 md:h-8 bg-white/10"></div>
+            <div class="flex flex-col">
+                <span class="text-[8px] md:text-[10px] text-gray-400 uppercase tracking-widest font-bold">Ronde</span>
+                <span id="roundDisplay" class="font-mono text-xs md:text-sm text-emerald-400 font-bold">1 / 1</span>
+            </div>
+        </div>
+
+        <div class="flex gap-2 md:gap-3">
+            <button class="glass-hud w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                <span class="material-icons text-lg md:text-xl">chat_bubble_outline</span>
+            </button>
+            <button class="glass-hud w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors" onclick="quitGame()">
+                <span class="material-icons text-lg md:text-xl">logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Table & Opponents -->
+    <main class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        
+        <!-- Player Top (Opponent 1 - Top Left on Mobile, Center Top on Desktop) -->
+        <div id="player-top" class="absolute top-[90px] left-4 md:top-10 md:left-1/2 md:-translate-x-1/2 md:translate-y-0 flex flex-col items-center gap-1 md:gap-2 pointer-events-auto hidden">
+            <div class="w-10 h-10 md:w-16 md:h-16 rounded-full avatar-ring overflow-hidden bg-gray-800">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=top" class="w-full h-full object-cover">
+            </div>
+            <span id="name-top" class="glass-hud px-2 py-0.5 md:px-3 md:py-1 rounded text-[9px] md:text-xs font-bold tracking-wider uppercase">...</span>
+            <div class="w-10 md:w-16 timer-track mt-0.5 md:mt-1"><div id="timer-top-fill" class="timer-fill" style="width: 0%"></div></div>
+            <div id="cards-top" class="flex gap-1 mt-0.5 md:mt-1 font-mono text-[9px] md:text-xs text-emerald-400">7 Cards</div>
+        </div>
+
+        <!-- Player Left (Opponent 3 - Floating Left on Mobile, Center Left on Desktop) -->
+        <div id="player-left" class="absolute bottom-[180px] left-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:left-10 flex flex-col items-center gap-1 md:gap-2 pointer-events-auto hidden">
+            <div class="w-10 h-10 md:w-16 md:h-16 rounded-full avatar-ring overflow-hidden bg-gray-800">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=left" class="w-full h-full object-cover">
+            </div>
+            <span id="name-left" class="glass-hud px-2 py-0.5 md:px-3 md:py-1 rounded text-[9px] md:text-xs font-bold tracking-wider uppercase">...</span>
+            <div class="w-10 md:w-16 timer-track mt-0.5 md:mt-1"><div id="timer-left-fill" class="timer-fill" style="width: 0%"></div></div>
+            <div id="cards-left" class="flex gap-1 mt-0.5 md:mt-1 font-mono text-[9px] md:text-xs text-emerald-400">7 Cards</div>
+        </div>
+
+        <!-- Player Right (Opponent 2 - Top Right on Mobile, Center Right on Desktop) -->
+        <div id="player-right" class="absolute top-[90px] right-4 md:top-1/2 md:-translate-y-1/2 md:right-10 flex flex-col items-center gap-1 md:gap-2 pointer-events-auto hidden">
+            <div class="w-10 h-10 md:w-16 md:h-16 rounded-full avatar-ring overflow-hidden bg-gray-800 relative">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=right" class="w-full h-full object-cover">
+            </div>
+            <span id="name-right" class="glass-hud px-2 py-0.5 md:px-3 md:py-1 rounded text-[9px] md:text-xs font-bold tracking-wider uppercase">...</span>
+            <div class="w-10 md:w-16 timer-track mt-0.5 md:mt-1"><div id="timer-right-fill" class="timer-fill" style="width: 0%"></div></div>
+            <div id="cards-right" class="flex gap-1 mt-0.5 md:mt-1 font-mono text-[9px] md:text-xs text-emerald-400">7 Cards</div>
+        </div>
+
+        <!-- Center Board Tiles Wrapping Container (Fits Entire Board) -->
+        <div id="boardTiles" class="w-full relative mx-auto pointer-events-auto transition-all duration-300 origin-center min-h-[160px]">
+            <!-- Tiles akan di-render di sini oleh JS -->
+        </div>
+    </main>
+
+    <!-- Player Hand HUD (Bottom) -->
+    <footer class="z-10 flex flex-col items-center w-full px-4 gap-2">
+
+        <!-- Hand Tiles -->
+        <div id="handTiles" class="flex flex-wrap gap-2 md:gap-4 items-end justify-center mb-4 md:mb-6 min-h-[70px] md:min-h-[100px] w-full max-w-full overflow-x-auto py-2">
+            <!-- My Tiles -->
+        </div>
+
+        <!-- My Info -->
+        <div class="glass-hud px-4 py-2.5 md:px-6 md:py-3 rounded-2xl flex items-center gap-4 md:gap-6 min-w-[280px] md:min-w-[300px]">
+            <div id="player-bottom" class="w-10 h-10 md:w-12 md:h-12 rounded-full avatar-ring p-0.5 overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8rO0MF17hYizDLOUiheZs_D7zg5WdUr2QSjh17vQ1oA9m-dj7qnaJwHmliO1bDjrtF2oq1D9Kd4cpvmG-dS4jlUGR4a3TsEWorlD9Oim4cZ7GKUhpz5UxNOvok13BF_gd4ez9AfEvCtJZ_mFQAEMtsSul8y_vEWJtOt4odPVesyTG2KDSyQfItqmzBtmVFwdbuhLq5qYsZBeYwNOtBFS_7mayh846mufxmPZe0Ra8aahqv9TRszFlqhufTFPPY8GCP-blB_E4" class="w-full h-full object-cover rounded-full">
+            </div>
+            <div class="flex-1">
+                <p id="name-bottom" class="font-display font-bold text-sm md:text-lg">You</p>
+                <!-- Timer Bar (Fake) -->
+                <div class="w-full timer-track mt-1"><div id="timer-bottom-fill" class="timer-fill" style="width: 100%"></div></div>
+            </div>
+            <button id="btnPass" onclick="passTurn()" class="bg-white/10 hover:bg-white/20 text-white font-bold py-1.5 px-3 md:py-2 md:px-4 rounded transition-colors uppercase text-xs md:text-sm tracking-widest border border-white/20 hidden">
+                PASS
+            </button>
+        </div>
+    </footer>
+
+    <!-- Post Match Modal (Hidden by Default) -->
+    <div id="postMatchModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="glass-hud max-w-2xl w-full p-6 md:p-10 rounded-2xl md:rounded-3xl border-t border-t-emerald-500/50 shadow-[0_0_50px_rgba(16,185,129,0.2)]" id="modalBox">
+            
+            <div class="text-center mb-6 md:mb-8">
+                <span id="modalIcon" class="material-icons text-emerald-500 text-5xl md:text-6xl mb-2">emoji_events</span>
+                <h1 id="modalTitle" class="text-2xl md:text-4xl font-display font-bold tracking-widest uppercase text-white">Match Over</h1>
+                <p id="modalDesc" class="text-xs md:text-gray-400 mt-2 font-mono">Game Finished</p>
+            </div>
+
+            <div id="scoresArea" class="bg-black/40 rounded-xl md:rounded-2xl p-4 md:p-6 border border-white/5 mb-6 md:mb-8 hidden">
+                <h3 class="text-[10px] md:text-xs text-gray-400 uppercase tracking-widest font-bold mb-3 md:mb-4">Player Scores</h3>
+                <div id="scoresList" class="space-y-2 text-xs md:text-sm"></div>
+            </div>
+
+            <div class="text-center w-full mb-4">
+                <div id="modalRoundsCountdown" class="text-emerald-400 font-mono text-xs md:text-sm tracking-wider animate-pulse hidden"></div>
+            </div>
+            <div class="flex gap-4 justify-center" id="modalButtons">
+                <button onclick="quitGame()" class="px-6 py-3 md:px-8 md:py-4 rounded-xl font-bold tracking-widest uppercase text-xs md:text-sm bg-white/10 hover:bg-white/20 transition-colors">
+                    Back to Lobby
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Placement Modal (Full Screen Split Overlay for Instant Mobile Tap) -->
+    <div id="placementModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] hidden flex-row justify-center items-stretch pointer-events-auto select-none">
+        <!-- Left Side Option -->
+        <button id="btnPlaceLeft" class="flex-1 bg-black/30 hover:bg-emerald-500/10 active:bg-emerald-500/20 border-r border-white/5 flex flex-col items-center justify-center transition-all cursor-pointer group">
+            <span class="material-icons text-5xl text-emerald-400 group-hover:scale-125 transition-transform mb-3">arrow_back</span>
+            <span class="text-lg font-bold text-white uppercase tracking-widest font-display">PASANG KIRI</span>
+            <span id="leftEdgeDisplay" class="text-sm text-gray-400 mt-2 font-mono">Nilai: X</span>
+        </button>
+        
+        <!-- Center Floating Cancel Button -->
+        <button onclick="closePlacementModal()" class="absolute top-6 left-1/2 -translate-x-1/2 z-55 bg-slate-900 border border-white/10 px-6 py-3 rounded-full text-xs font-bold text-gray-400 hover:text-white uppercase tracking-widest transition-colors shadow-2xl">
+            BATAL
+        </button>
+
+        <!-- Right Side Option -->
+        <button id="btnPlaceRight" class="flex-1 bg-black/30 hover:bg-emerald-500/10 active:bg-emerald-500/20 border-l border-white/5 flex flex-col items-center justify-center transition-all cursor-pointer group">
+            <span class="material-icons text-5xl text-emerald-400 group-hover:scale-125 transition-transform mb-3">arrow_forward</span>
+            <span class="text-lg font-bold text-white uppercase tracking-widest font-display">PASANG KANAN</span>
+            <span id="rightEdgeDisplay" class="text-sm text-gray-400 mt-2 font-mono">Nilai: Y</span>
+        </button>
+    </div>
+
+    <!-- Alert Toast -->
+    <div id="toastAlert" class="fixed top-24 left-1/2 -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-full font-bold tracking-wider shadow-lg opacity-0 transition-opacity z-50 pointer-events-none">
+        Invalid Move!
+    </div>
+
+    <!-- Custom Blunder Notification HUD (Sleek Top-Right Toast) -->
+    <div id="blunderOverlay" class="fixed top-6 right-6 z-50 flex items-center gap-3 bg-black/60 backdrop-blur-xl px-4 py-3 rounded-xl border border-red-500/15 shadow-[0_0_20px_rgba(239,68,68,0.15)] transform translate-x-96 opacity-0 transition-all duration-300 ease-out max-w-sm pointer-events-auto">
+        <div class="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center text-red-400 flex-shrink-0">
+            <span class="material-icons text-lg">warning</span>
+        </div>
+        <div class="flex flex-col text-left flex-1">
+            <span class="text-[9px] text-red-300 uppercase tracking-widest font-black">Pemberitahuan Blunder</span>
+            <span id="blunderText" class="text-xs font-medium text-white leading-relaxed mt-0.5">Langkah kurang tepat!</span>
+        </div>
+        <button onclick="closeBlunder()" class="text-gray-400 hover:text-white transition-colors p-1 flex-shrink-0">
+            <span class="material-icons text-sm">close</span>
+        </button>
+    </div>
+
+    <!-- Custom Warning Notification HUD (Sleek Amber Toast) -->
+    <div id="warningOverlay" class="fixed top-6 right-6 z-50 flex items-center gap-3 bg-black/65 backdrop-blur-xl px-4 py-3 rounded-xl border border-amber-500/15 shadow-[0_0_20px_rgba(245,158,11,0.15)] transform translate-x-96 opacity-0 transition-all duration-300 ease-out max-w-sm pointer-events-auto">
+        <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 flex-shrink-0">
+            <span class="material-icons text-lg">info</span>
+        </div>
+        <div class="flex flex-col text-left flex-1">
+            <span class="text-[9px] text-amber-300 uppercase tracking-widest font-black">Saran Permainan</span>
+            <span id="warningText" class="text-xs font-medium text-white leading-relaxed mt-0.5">Tidak ada kartu yang cocok! Silakan tekan tombol PASS.</span>
+        </div>
+        <button onclick="closeWarning()" class="text-gray-400 hover:text-white transition-colors p-1 flex-shrink-0">
+            <span class="material-icons text-sm">close</span>
+        </button>
+    </div>
+
+    <!-- Script Logic -->
+
+    <!-- Script Logic -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let myId = null;
+        let roomId = null;
+        let gameState = null;
+        let playersMap = {}; // Posisi: top, left, right, bottom
+
+        function showToast(msg, isError=true) {
+            const toast = document.getElementById('toastAlert');
+            toast.innerText = msg;
+            toast.className = `fixed top-24 left-1/2 -translate-x-1/2 ${isError ? 'bg-red-500' : 'bg-emerald-500'} text-white px-6 py-3 rounded-full font-bold tracking-wider shadow-lg transition-opacity z-50 pointer-events-none`;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+        }
+
+        function showBlunder(msg) {
+            const el = document.getElementById('blunderOverlay');
+            document.getElementById('blunderText').innerText = msg;
+            
+            // Slide in from right and fade in
+            el.classList.remove('translate-x-96', 'opacity-0', 'pointer-events-none');
+            el.classList.add('translate-x-0', 'opacity-100');
+            
+            // Auto hide setelah 15 detik (atau bisa ditutup sendiri oleh user)
+            if (window.blunderTimeout) clearTimeout(window.blunderTimeout);
+            window.blunderTimeout = setTimeout(() => {
+                closeBlunder();
+            }, 15000);
+        }
+
+        function closeBlunder() {
+            const el = document.getElementById('blunderOverlay');
+            el.classList.remove('translate-x-0', 'opacity-100');
+            el.classList.add('translate-x-96', 'opacity-0');
+        }
+
+        function showWarning(msg) {
+            const el = document.getElementById('warningOverlay');
+            document.getElementById('warningText').innerText = msg;
+            
+            el.classList.remove('translate-x-96', 'opacity-0', 'pointer-events-none');
+            el.classList.add('translate-x-0', 'opacity-100');
+            
+            // Auto hide setelah 8 detik
+            if (window.warningTimeout) clearTimeout(window.warningTimeout);
+            window.warningTimeout = setTimeout(() => {
+                closeWarning();
+            }, 8000);
+        }
+
+        function closeWarning() {
+            const el = document.getElementById('warningOverlay');
+            el.classList.remove('translate-x-0', 'opacity-100');
+            el.classList.add('translate-x-96', 'opacity-0');
+        }
+
+        function createDots(num) {
+            const dotPositions = {
+                0: [],
+                1: [4], // Center
+                2: [2, 6], // Top-Right, Bottom-Left
+                3: [2, 4, 6], // Top-Right, Center, Bottom-Left
+                4: [0, 2, 6, 8], // Corners
+                5: [0, 2, 4, 6, 8], // Corners + Center
+                6: [0, 2, 3, 5, 6, 8] // Left column (0,3,6), Right column (2,5,8)
+            };
+
+            const activePositions = dotPositions[num] || [];
+            let dotsHtml = '';
+            for (let i = 0; i < 9; i++) {
+                if (activePositions.includes(i)) {
+                    const extraClass = num === 1 ? 'dot-large' : '';
+                    dotsHtml += `<div class="dot ${extraClass}"></div>`;
+                } else {
+                    dotsHtml += `<div></div>`;
+                }
+            }
+            return `<div class="half-tile-grid">${dotsHtml}</div>`;
+        }
+
+        function renderHandTile(topVal, bottomVal, isHint, isPlayable, isMyTurn, hasNoPlayableCards) {
+            let borderClass = 'hover:opacity-100';
+            let clickAttr = `playCard(${topVal}, ${bottomVal})`;
+            
+            if (isMyTurn) {
+                if (hasNoPlayableCards) {
+                    borderClass = 'ring-2 ring-red-500 border-red-500/50 hover:ring-red-600 animate-pulse';
+                    clickAttr = 'clickUnplayableCard()';
+                } else if (!isPlayable) {
+                    borderClass = 'opacity-40 cursor-not-allowed';
+                    clickAttr = ''; // Unclickable
+                } else if (isHint) {
+                    borderClass = 'ai-hint-glow ring-2 ring-yellow-400';
+                }
+            } else {
+                if (isHint) {
+                    borderClass = 'ai-hint-glow ring-2 ring-yellow-400';
+                }
+            }
+            
+            return `
+            <div class="tile tile-vertical flex p-1 relative ${borderClass}" 
+                 ${clickAttr ? `onclick="${clickAttr}"` : ''}>
+                ${isHint ? '<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-yellow-500 text-black text-[9px] font-black px-2 py-0.5 rounded shadow-lg tracking-widest">HINT</div>' : ''}
+                ${createDots(topVal)}
+                <div class="tile-divider"></div>
+                ${createDots(bottomVal)}
+            </div>`;
+        }
+
+        function renderBoardTile(topVal, bottomVal, isVertical, animate, idx, totalCards, styleStr = '') {
+            const classDim = isVertical ? 'tile-vertical' : 'tile-horizontal';
+            const animationClass = animate ? 'newly-played-card' : '';
+            
+            // Determine end highlight class
+            let endHighlightClass = '';
+            if (totalCards > 1) {
+                if (idx === 0) {
+                    endHighlightClass = 'left-end-card';
+                } else if (idx === totalCards - 1) {
+                    endHighlightClass = 'right-end-card';
+                }
+            } else if (totalCards === 1) {
+                // If there's only 1 card, it is both left and right end
+                endHighlightClass = 'left-end-card right-end-card';
+            }
+
+            return `
+            <div class="tile ${classDim} ${animationClass} ${endHighlightClass} relative flex p-1 shadow-md" style="${styleStr}">
+                ${createDots(topVal)}
+                <div class="tile-divider"></div>
+                ${createDots(bottomVal)}
+            </div>`;
+        }
+
+        function getPlayerId() {
+            let pid = localStorage.getItem('gaple_player_id');
+            if (!pid) {
+                pid = 'player_' + Math.random().toString(36).substring(2, 11);
+                localStorage.setItem('gaple_player_id', pid);
+            }
+            return pid;
+        }
+
+        // Init Game
+        window.onload = () => {
+            const initialStateStr = localStorage.getItem('game_state');
+            if(!initialStateStr) return window.location.href = '/dashboard.html';
+            
+            const initialState = JSON.parse(initialStateStr);
+            roomId = initialState.roomId;
+            document.getElementById('roomIdDisplay').innerText = roomId.substring(0,6).toUpperCase();
+        };
+
+        // KARENA KITA MENGGUNAKAN SOCKET BARU SAAT PINDAH HALAMAN
+        // Kita rejoin ke room yang ada dengan persistent playerId
+        socket.on('connect', () => {
+            myId = getPlayerId();
+            const initialStateStr = localStorage.getItem('game_state');
+            if (initialStateStr) {
+                const initialState = JSON.parse(initialStateStr);
+                socket.emit('rejoin_room', { roomId: initialState.roomId, playerId: myId });
+            }
+        });
+
+        let previousBoard = [];
+        let activeTimerInterval = null;
+
+        function startTimerAnimation(turnIndex, startTime, duration, myIndex) {
+            if (activeTimerInterval) clearInterval(activeTimerInterval);
+            
+            const timerFills = {
+                'bottom': document.getElementById('timer-bottom-fill'),
+                'left': document.getElementById('timer-left-fill'),
+                'top': document.getElementById('timer-top-fill'),
+                'right': document.getElementById('timer-right-fill')
+            };
+            
+            // Reset all to 0%
+            Object.values(timerFills).forEach(fill => {
+                if (fill) {
+                    fill.style.width = '0%';
+                    fill.classList.remove('danger');
+                }
+            });
+            
+            if (myIndex === -1 || myIndex === undefined || myIndex === null) return;
+            
+            let activePos = 'bottom';
+            if (turnIndex === myIndex) activePos = 'bottom';
+            else if (turnIndex === (myIndex + 1) % 4) activePos = 'right';
+            else if (turnIndex === (myIndex + 2) % 4) activePos = 'top';
+            else if (turnIndex === (myIndex + 3) % 4) activePos = 'left';
+            
+            const activeFill = timerFills[activePos];
+            if (!activeFill) return;
+            
+            const start = startTime || Date.now();
+            const total = duration || 15000;
+            
+            // Set initial width immediately
+            const initialElapsed = Date.now() - start;
+            const initialPct = Math.max(0, 100 - (initialElapsed / total) * 100);
+            activeFill.style.width = `${initialPct}%`;
+            if (initialPct < 30) activeFill.classList.add('danger');
+            
+            activeTimerInterval = setInterval(() => {
+                const elapsed = Date.now() - start;
+                const remainingPct = Math.max(0, 100 - (elapsed / total) * 100);
+                
+                activeFill.style.width = `${remainingPct}%`;
+                
+                if (remainingPct < 30) {
+                    activeFill.classList.add('danger');
+                } else {
+                    activeFill.classList.remove('danger');
+                }
+                
+                if (elapsed >= total) {
+                    clearInterval(activeTimerInterval);
+                }
+            }, 100);
+        }
+
+        let isCountdownActive = false;
+        let pendingStateData = null;
+
+        function startCountdownAndDeal(data) {
+            const overlay = document.getElementById('startCountdownOverlay');
+            const statusText = document.getElementById('countdownStatus');
+            const numText = document.getElementById('countdownNumber');
+            const shuffleAnim = document.getElementById('shuffleAnimationContainer');
+            
+            // Tahap awal: Sembunyikan meja belakang secara penuh dengan background gelap
+            overlay.style.background = '#050505';
+            overlay.style.backdropFilter = 'none';
+            overlay.classList.remove('hidden');
+            
+            statusText.innerText = "Shuffling Deck...";
+            numText.innerText = "";
+            shuffleAnim.classList.remove('hidden');
+            isCountdownActive = true;
+            pendingStateData = null;
+
+            // Tahap 1: Animasi shuffle selama 1.5 detik
+            setTimeout(() => {
+                shuffleAnim.classList.add('hidden');
+                statusText.innerText = "Dealing Cards In...";
+                
+                // Transisi ke tampilan lobby (ungkap meja belakang secara perlahan)
+                overlay.style.background = 'rgba(0, 0, 0, 0.55)';
+                overlay.style.backdropFilter = 'blur(2px)';
+                overlay.style.transition = 'all 0.5s ease';
+                
+                // Render meja belakang secara diam-diam sehingga saat terungkap mejanya sudah terisi
+                updateUI(data);
+                
+                let count = 3;
+                numText.innerText = count;
+                
+                const interval = setInterval(() => {
+                    count--;
+                    if (count > 0) {
+                        numText.innerText = count;
+                    } else {
+                        clearInterval(interval);
+                        overlay.classList.add('hidden');
+                        isCountdownActive = false;
+                        updateUI(pendingStateData || data);
+                        pendingStateData = null;
+                        
+                        // Laporkan ke server bahwa countdown di client telah selesai
+                        socket.emit('countdown_finished', { roomId: roomId });
+                    }
+                }, 1000);
+            }, 1500);
+        }
+
+        socket.on('game_started', (data) => {
+            roomId = data.roomId;
+            document.getElementById('roomIdDisplay').innerText = roomId.substring(0,6).toUpperCase();
+            
+            // Hanya jalankan countdown jika data.countdownActive bernilai true pada server
+            if (data.countdownActive) {
+                localStorage.removeItem('show_shuffle');
+                startCountdownAndDeal(data);
+            } else {
+                const overlay = document.getElementById('startCountdownOverlay');
+                if (overlay) overlay.classList.add('hidden');
+                isCountdownActive = false;
+                updateUI(data);
+            }
+        });
+
+        socket.on('state_update', (data) => {
+            if (isCountdownActive) {
+                pendingStateData = data;
+            } else {
+                updateUI(data);
+            }
+        });
+
+        socket.on('error', (msg) => showToast(msg, true));
+        socket.on('blunder_alert', (msg) => showBlunder(msg));
+
+        socket.on('round_over', (data) => {
+            const modal = document.getElementById('postMatchModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            document.getElementById('modalTitle').innerText = `Ronde ${data.currentRound} Selesai`;
+            document.getElementById('modalDesc').innerText = `Pemenang Ronde: ${data.roundWinner} (${data.reason})`;
+            
+            if(data.scores) {
+                document.getElementById('scoresArea').classList.remove('hidden');
+                let html = '';
+                data.scores.forEach(s => {
+                    html += `<div class="flex justify-between text-sm"><span class="text-white">${s.name}</span><span class="gold-text">${s.points} Pts</span></div>`;
+                });
+                document.getElementById('scoresList').innerHTML = html;
+            }
+
+            // Sembunyikan tombol Back to Lobby selama transisi ronde
+            document.getElementById('modalButtons').classList.add('hidden');
+            
+            // Tampilkan hitung mundur ke ronde berikutnya
+            const countdownEl = document.getElementById('modalRoundsCountdown');
+            countdownEl.classList.remove('hidden');
+            let sec = 5;
+            countdownEl.innerText = `Ronde berikutnya (${data.currentRound + 1}/${data.totalRounds}) dimulai dalam ${sec} detik...`;
+            
+            if (window.roundCountdownInterval) {
+                clearInterval(window.roundCountdownInterval);
+            }
+            window.roundCountdownInterval = setInterval(() => {
+                sec--;
+                if (sec > 0) {
+                    countdownEl.innerText = `Ronde berikutnya (${data.currentRound + 1}/${data.totalRounds}) dimulai dalam ${sec} detik...`;
+                } else {
+                    clearInterval(window.roundCountdownInterval);
+                }
+            }, 1000);
+        });
+
+        socket.on('next_round_start', (data) => {
+            const modal = document.getElementById('postMatchModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            
+            document.getElementById('modalRoundsCountdown').classList.add('hidden');
+            if (window.roundCountdownInterval) {
+                clearInterval(window.roundCountdownInterval);
+            }
+        });
+
+        socket.on('game_over', (data) => {
+            const modal = document.getElementById('postMatchModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            document.getElementById('modalTitle').innerText = "Game Over";
+            document.getElementById('modalDesc').innerText = `Pemenang Utama: ${data.winner} (${data.reason})`;
+            document.getElementById('modalRoundsCountdown').classList.add('hidden');
+            document.getElementById('modalButtons').classList.remove('hidden');
+            
+            if(data.scores) {
+                document.getElementById('scoresArea').classList.remove('hidden');
+                let html = '';
+                data.scores.forEach(s => {
+                    html += `<div class="flex justify-between text-sm"><span class="text-white">${s.name}</span><span class="gold-text">${s.points} Pts</span></div>`;
+                });
+                document.getElementById('scoresList').innerHTML = html;
+            }
+
+            // --- SAVE TO LOCAL HISTORY ---
+            const history = JSON.parse(localStorage.getItem('gaple_history') || '[]');
+            const isWin = data.winner === 'Alex_Vanguard' || data.winner === 'You'; 
+            const pointsChange = isWin ? 150 : -50;
+            
+            history.unshift({
+                mode: 'Classical Mode • 4 Players',
+                date: new Date().toISOString(),
+                isWin: isWin,
+                pointsChange: pointsChange,
+                reason: data.reason
+            });
+            
+            // Simpan maksimal 50 match terakhir
+            if (history.length > 50) history.pop();
+            localStorage.setItem('gaple_history', JSON.stringify(history));
+        });
+
+        function updateUI(data) {
+            gameState = data;
+            
+            if (data.currentRound && data.rounds) {
+                document.getElementById('roundDisplay').innerText = `${data.currentRound} / ${data.rounds}`;
+            }
+            
+            // Ambil info giliran saya
+            const myIndex = data.players.findIndex(p => p.id.toString() === myId.toString());
+            const isMyTurn = (data.turnIndex === myIndex);
+            
+            // Cek kebolehan setiap kartu di tangan
+            let playableCardsCount = 0;
+            const handPlayability = data.hand.map(card => {
+                if (data.board.length === 0) {
+                    playableCardsCount++;
+                    return true;
+                }
+                const canLeft = card[0] === data.edges.left || card[1] === data.edges.left;
+                const canRight = card[0] === data.edges.right || card[1] === data.edges.right;
+                const playable = canLeft || canRight;
+                if (playable) playableCardsCount++;
+                return playable;
+            });
+            
+            const hasNoPlayableCards = (playableCardsCount === 0);
+
+            // Render Hand
+            const handContainer = document.getElementById('handTiles');
+            handContainer.innerHTML = '';
+            
+            let hintCard = data.hint ? data.hint.card : null;
+
+            data.hand.forEach((card, idx) => {
+                const isHint = hintCard && card[0] === hintCard[0] && card[1] === hintCard[1];
+                const isPlayable = handPlayability[idx];
+                handContainer.innerHTML += renderHandTile(card[0], card[1], isHint, isPlayable, isMyTurn, hasNoPlayableCards);
+            });
+
+            // Tampilkan/Sembunyikan tombol PASS berdasarkan giliran dan kebolehan kartu
+            const btnPass = document.getElementById('btnPass');
+            if (btnPass) {
+                if (isMyTurn && hasNoPlayableCards) {
+                    btnPass.classList.remove('hidden');
+                } else {
+                    btnPass.classList.add('hidden');
+                }
+            }
+
+
+            // Map Players to Positions (Bottom is You, then Left, Top, Right in order)
+            if(myIndex !== -1) {
+                const pList = data.players;
+                const rightP = pList[(myIndex + 1) % 4];
+                const topP = pList[(myIndex + 2) % 4];
+                const leftP = pList[(myIndex + 3) % 4];
+
+                setupPlayer('right', rightP, data.turnIndex === (myIndex + 1) % 4);
+                setupPlayer('top', topP, data.turnIndex === (myIndex + 2) % 4);
+                setupPlayer('left', leftP, data.turnIndex === (myIndex + 3) % 4);
+                setupPlayer('bottom', pList[myIndex], data.turnIndex === myIndex);
+
+                document.getElementById('turnInfoDisplay').innerText = `Turn: ${pList[data.turnIndex].name}`;
+            }
+
+            // Render Board (Serpentine absolute layout)
+            const boardContainer = document.getElementById('boardTiles');
+            boardContainer.innerHTML = '';
+
+            const isNewCardAdded = data.board.length > previousBoard.length;
+            let newCardIndex = -1;
+
+            if (isNewCardAdded) {
+                if (previousBoard.length === 0) {
+                    newCardIndex = 0;
+                } else {
+                    const firstCardNew = data.board[0];
+                    const firstCardPrev = previousBoard[0];
+                    if (firstCardNew[0] !== firstCardPrev[0] || firstCardNew[1] !== firstCardPrev[1]) {
+                        newCardIndex = 0;
+                    } else {
+                        newCardIndex = data.board.length - 1;
+                    }
+                }
+            }
+
+            const isMobile = window.innerWidth < 768;
+            const parentWidth = boardContainer.parentElement ? boardContainer.parentElement.clientWidth : window.innerWidth;
+            const availableWidth = isMobile ? (parentWidth - 32) : (parentWidth - 320);
+
+            // Tentukan lebar kontainer board (tetap/maksimal sesuai area yang tersedia)
+            const boardWidth = availableWidth;
+            boardContainer.style.width = `${boardWidth}px`;
+            boardContainer.style.maxWidth = `${boardWidth}px`;
+
+            // Hitung tata letak serpentine absolute untuk setiap kartu
+            const cardW = isMobile ? 64 : 88;
+            const cardH = isMobile ? 32 : 44;
+            const gap = 4;
+            
+            // Mulai di kiri atas dengan margin aman dari batas kiri
+            const startX = 24;
+            const startY = 12;
+            
+            let currentX = startX;
+            let currentY = startY;
+            let dirX = 1; // 1 = kanan, -1 = kiri
+            let dirY = 0; // 1 = bawah
+            let verticalCount = 0;
+            let columnTargetX = 0;
+            
+            const layouts = [];
+            
+            data.board.forEach((card, idx) => {
+                const isBalak = card[0] === card[1];
+                
+                // Tentukan orientasi
+                let isVertical = false;
+                if (dirX !== 0) {
+                    isVertical = isBalak;
+                } else {
+                    isVertical = !isBalak;
+                }
+                
+                let w = isVertical ? cardH : cardW;
+                let h = isVertical ? cardW : cardH;
+                
+                // Cek apakah perlu berbelok ke bawah (dengan batas margin 24px)
+                if (dirX === 1 && (currentX + w > boardWidth - 24)) {
+                    dirX = 0;
+                    dirY = 1;
+                    verticalCount = 0;
+                    isVertical = !isBalak;
+                    w = isVertical ? cardH : cardW;
+                    h = isVertical ? cardW : cardH;
+                } else if (dirX === -1 && (currentX - w < 24)) {
+                    dirX = 0;
+                    dirY = 1;
+                    verticalCount = 0;
+                    isVertical = !isBalak;
+                    w = isVertical ? cardH : cardW;
+                    h = isVertical ? cardW : cardH;
+                } else if (dirY === 1 && verticalCount >= 3) {
+                    // Belok secara horizontal
+                    if (currentX > boardWidth / 2) {
+                        dirX = -1; // belok kiri
+                    } else {
+                        dirX = 1; // belok kanan
+                    }
+                    dirY = 0;
+                    isVertical = isBalak;
+                    w = isVertical ? cardH : cardW;
+                    h = isVertical ? cardW : cardH;
+                }
+                
+                if (idx > 0) {
+                    const prev = layouts[idx - 1];
+                    if (dirX === 1) {
+                        currentX = prev.x + prev.w + gap;
+                        currentY = prev.y + (prev.h - h) / 2;
+                    } else if (dirX === -1) {
+                        currentX = prev.x - w - gap;
+                        currentY = prev.y + (prev.h - h) / 2;
+                    } else if (dirY === 1) {
+                        // Jika baru mulai belok ke bawah, tentukan kolom jangkar X yang konsisten
+                        if (prev.dirY === 0) {
+                            if (prev.dirX === 1) {
+                                // Sejajarkan kanan: tepi kanan kolom sejajar dengan tepi kanan kartu sebelumnya
+                                columnTargetX = prev.x + prev.w - cardH;
+                            } else if (prev.dirX === -1) {
+                                // Sejajarkan kiri: tepi kiri kolom sejajar dengan tepi kiri kartu sebelumnya
+                                columnTargetX = prev.x;
+                            } else {
+                                columnTargetX = prev.x + (prev.w - cardH) / 2;
+                            }
+                        }
+                        
+                        // Gunakan columnTargetX yang konsisten untuk seluruh baris kolom ini
+                        if (isVertical) {
+                            currentX = columnTargetX;
+                        } else {
+                            // Centered double (horizontal) dalam kolom vertikal
+                            currentX = columnTargetX + (cardH - cardW) / 2;
+                        }
+                        currentY = prev.y + prev.h + gap;
+                        verticalCount++;
+                    }
+                } else {
+                    currentX = startX;
+                    currentY = startY;
+                }
+                
+                layouts.push({
+                    card,
+                    x: currentX,
+                    y: currentY,
+                    w,
+                    h,
+                    isVertical,
+                    dirX,
+                    dirY
+                });
+            });
+
+            // Render masing-masing kartu berdasarkan posisi hasil perhitungan
+            let boardHtml = '';
+            let maxY = 160;
+            layouts.forEach((item, idx) => {
+                const animate = (idx === newCardIndex);
+                const styleStr = `position: absolute; left: ${item.x}px; top: ${item.y}px; margin: 0; transition: all 0.3s ease;`;
+                boardHtml += renderBoardTile(item.card[0], item.card[1], item.isVertical, animate, idx, data.board.length, styleStr);
+                if (item.y + item.h > maxY) {
+                    maxY = item.y + item.h;
+                }
+            });
+            
+            boardContainer.innerHTML = boardHtml;
+            boardContainer.style.height = `${maxY + 24}px`;
+
+            // Skala dinamis jika tinggi board melebihi area tengah agar tidak nabrak HUD bawah
+            const mainContainer = boardContainer.parentElement;
+            const availableHeight = mainContainer ? (mainContainer.clientHeight - 60) : 400;
+            
+            let heightScale = 1.0;
+            if (maxY + 24 > availableHeight) {
+                heightScale = availableHeight / (maxY + 24);
+            }
+
+            // Hitung skala berdasarkan jumlah kartu (semakin banyak kartu di meja, semakin kecil kartunya)
+            let countScale = 1.0;
+            if (data.board.length > 5) {
+                // Berkurang 3.2% untuk setiap kartu di atas 5 kartu
+                countScale = 1.0 - (data.board.length - 5) * 0.032;
+            }
+
+            // Ambil skala terkecil di antara heightScale dan countScale untuk keamanan penuh
+            let finalScale = Math.min(heightScale, countScale);
+
+            // Batas bawah skala agar tetap nyaman dilihat di layar HP
+            const minAllowedScale = isMobile ? 0.35 : 0.45;
+            if (finalScale < minAllowedScale) finalScale = minAllowedScale;
+
+            boardContainer.style.transform = `scale(${finalScale})`;
+
+            // Jalankan animasi timer giliran pemain aktif
+            startTimerAnimation(data.turnIndex, data.turnStartTime, data.turnDuration, myIndex);
+
+            // Simpan copy dari board terbaru
+            previousBoard = JSON.parse(JSON.stringify(data.board));
+        }
+
+        function setupPlayer(pos, player, isTurn) {
+            if(!player) return;
+            const el = document.getElementById(`player-${pos}`);
+            if(el) {
+                el.classList.remove('hidden');
+                document.getElementById(`name-${pos}`).innerText = player.name;
+                
+                const ring = pos === 'bottom' ? el : el.querySelector('.avatar-ring');
+                if(isTurn) ring.classList.add('active-turn');
+                else ring.classList.remove('active-turn');
+
+                if(pos !== 'bottom') {
+                    document.getElementById(`cards-${pos}`).innerText = `${player.cardCount} Cards`;
+                }
+            }
+        }
+
+        let pendingCard = null;
+
+        function showPlacementModal(val1, val2) {
+            pendingCard = [val1, val2];
+            document.getElementById('leftEdgeDisplay').innerText = `Kiri: ${gameState.edges.left}`;
+            document.getElementById('rightEdgeDisplay').innerText = `Kanan: ${gameState.edges.right}`;
+            
+            const modal = document.getElementById('placementModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePlacementModal() {
+            const modal = document.getElementById('placementModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            pendingCard = null;
+        }
+
+        // Setup button listeners for placement
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnLeft = document.getElementById('btnPlaceLeft');
+            const btnRight = document.getElementById('btnPlaceRight');
+            if (btnLeft && btnRight) {
+                btnLeft.onclick = () => {
+                    if (pendingCard) {
+                        socket.emit('play_card', { roomId, card: pendingCard, placement: 'left' });
+                    }
+                    closePlacementModal();
+                };
+                btnRight.onclick = () => {
+                    if (pendingCard) {
+                        socket.emit('play_card', { roomId, card: pendingCard, placement: 'right' });
+                    }
+                    closePlacementModal();
+                };
+            }
+        });
+
+        function playCard(val1, val2) {
+            if (isCountdownActive) return;
+            if(!gameState) return;
+            
+            if(gameState.board.length > 0) {
+                const canLeft = val1 === gameState.edges.left || val2 === gameState.edges.left;
+                const canRight = val1 === gameState.edges.right || val2 === gameState.edges.right;
+                
+                if (canLeft && canRight && gameState.edges.left !== gameState.edges.right) {
+                    showPlacementModal(val1, val2);
+                    return;
+                } else if (canLeft) {
+                    socket.emit('play_card', { roomId, card: [val1, val2], placement: 'left' });
+                } else if (canRight) {
+                    socket.emit('play_card', { roomId, card: [val1, val2], placement: 'right' });
+                }
+            } else {
+                socket.emit('play_card', { roomId, card: [val1, val2], placement: 'any' });
+            }
+        }
+
+        function passTurn() {
+            if (isCountdownActive) return;
+            socket.emit('pass_turn', { roomId });
+        }
+
+        function quitGame() {
+            window.location.href = '/dashboard.html';
+        }
+
+        function clickUnplayableCard() {
+            if (isCountdownActive) return;
+            showWarning('Tidak ada kartu yang cocok di tangan! Sila ketuk tombol PASS untuk memberikan giliran.');
+            const btnPass = document.getElementById('btnPass');
+            if (btnPass) {
+                btnPass.classList.add('animate-bounce', 'ring-4', 'ring-emerald-500');
+                setTimeout(() => {
+                    btnPass.classList.remove('animate-bounce', 'ring-4', 'ring-emerald-500');
+                }, 2000);
+            }
+        }
+    </script>
+    <!-- Start Countdown & Shuffle Overlay -->
+    <div id="startCountdownOverlay" class="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex flex-col items-center justify-center transition-all duration-500 hidden">
+        <div id="shuffleAnimationContainer" class="relative w-48 h-32 mb-8 flex items-center justify-center">
+            <div class="shuffle-card card-1"></div>
+            <div class="shuffle-card card-2"></div>
+            <div class="shuffle-card card-3"></div>
+        </div>
+        <h2 id="countdownStatus" class="text-2xl font-display font-bold tracking-widest uppercase mb-4 text-emerald-400">Shuffling Deck...</h2>
+        <div id="countdownNumber" class="text-7xl font-display font-extrabold text-white"></div>
+    </div>
+</body>
+</html>

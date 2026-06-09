@@ -1,0 +1,165 @@
+<div class="relative w-full flex-1 flex flex-col justify-between bg-gradient-to-b from-[#0a0f1d] via-[#0b0c16] to-[#0a0f1d] pt-1.5 px-4 pb-4 md:pt-4 md:px-6 md:pb-6 lg:pt-6 lg:px-8 lg:pb-8 animate-[fadeIn_0.4s_ease-out]">
+    
+    <!-- Custom animations & styles block -->
+    <style>
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+         @keyframes float-draw {
+             0%, 100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.40), inset 0 0 10px rgba(245, 158, 11, 0.15); }
+             50% { box-shadow: 0 0 40px rgba(245, 158, 11, 0.65), inset 0 0 18px rgba(245, 158, 11, 0.30); }
+         }
+         .active-card-glow {
+             animation: float-draw 3s ease-in-out infinite;
+             border-color: #f59e0b !important; /* Gold border like reference */
+             transform: scale(1.03) !important;
+         }
+        .gloss-streak {
+            position: relative;
+            overflow: hidden;
+        }
+        .gloss-streak::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 30%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transform: rotate(30deg);
+            animation: gloss 3s infinite;
+        }
+        @keyframes gloss {
+            0% { left: -60%; }
+            100% { left: 140%; }
+        }
+        .cyber-grid {
+            background-size: 30px 30px;
+            background-image: 
+                linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+        }
+        .neon-horizon {
+            background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+        }
+    </style>
+
+    <!-- Cyberpunk grid and horizon backdrop -->
+    <div class="absolute inset-0 cyber-grid opacity-75 pointer-events-none"></div>
+    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[400px] neon-horizon pointer-events-none"></div>
+
+    <!-- Top Centered Header HUD Title -->
+    <div class="relative z-20 text-center mt-0.5 md:mt-2 mb-2 md:mb-4 select-none">
+        <div class="inline-block px-5 py-1.5 md:px-10 md:py-3 bg-slate-950/90 border border-cyan-500/30 md:border-2 md:border-cyan-500/20 rounded-xl md:rounded-2xl shadow-[0_0_20px_rgba(6,182,212,0.15)] relative overflow-hidden">
+            <!-- Neon corner cuts -->
+            <div class="absolute top-0 left-0 w-2 h-2 md:w-3 md:h-3 border-t border-l md:border-t-2 md:border-l-2 border-cyan-400"></div>
+            <div class="absolute top-0 right-0 w-2 h-2 md:w-3 md:h-3 border-t border-r md:border-t-2 md:border-r-2 border-cyan-400"></div>
+            <div class="absolute bottom-0 left-0 w-2 h-2 md:w-3 md:h-3 border-b border-l md:border-b-2 md:border-l-2 border-cyan-400"></div>
+            <div class="absolute bottom-0 right-0 w-2 h-2 md:w-3 md:h-3 border-b border-r md:border-b-2 md:border-r-2 border-cyan-400"></div>
+            
+            <h1 class="text-sm sm:text-base md:text-3xl lg:text-4xl font-black font-display tracking-[0.15em] sm:tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 via-amber-400 to-orange-500 drop-shadow-[0_2px_5px_rgba(245,158,11,0.3)] uppercase">
+                ENAM GIM POPULER
+            </h1>
+        </div>
+    </div>
+
+    <!-- Center Section: 5 Columns Premium Game Cards -->
+    <div class="relative z-20 w-full px-2 md:px-6 flex-1 flex flex-col justify-start md:justify-center mt-3 md:mt-0 py-2 md:py-6">
+        <div id="game-modes-container" class="flex md:grid md:grid-cols-5 gap-5 lg:gap-6 overflow-x-auto md:overflow-x-visible py-5 md:py-0 w-full max-w-[98%] mx-auto scrollbar-none snap-x snap-mandatory px-4 md:px-0">
+            <!-- Dynamically populated from ROOMS_MODES_CONFIG -->
+        </div>
+        
+        <!-- Horizontal Scroll Dots Indicators (Mobile Only) -->
+        <div class="flex md:hidden justify-center items-center gap-2 mt-4 select-none">
+            <span id="dot-block" class="w-2 h-2 rounded-full bg-white/20 transition-all duration-300"></span>
+            <span id="dot-kozel" class="w-2 h-2 rounded-full bg-white/20 transition-all duration-300"></span>
+            <span id="dot-draw" class="w-4 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(6,182,212,0.8)] transition-all duration-300"></span>
+            <span id="dot-fives" class="w-2 h-2 rounded-full bg-white/20 transition-all duration-300"></span>
+            <span id="dot-threes" class="w-2 h-2 rounded-full bg-white/20 transition-all duration-300"></span>
+        </div>
+    </div>
+
+    <!-- Bottom Options Console Cluster (Exactly like Reference: Premium Glossy Green-Teal bar) -->
+    <div class="relative z-20 w-full max-w-[98%] mx-auto bg-gradient-to-r from-[#016e54] via-[#018e6c] to-[#016e54] border-t-2 border-[#00fca6]/50 p-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-8 shadow-[0_-8px_30px_rgba(0,0,0,0.7)] rounded-t-3xl">
+        
+        <!-- Score to Win Panel -->
+        <div class="flex-1 flex flex-col items-center gap-2">
+            <div class="flex items-center gap-1.5 mb-1 select-none">
+                <span class="material-icons text-white text-sm">tune</span>
+                <span class="text-[12px] font-display font-black tracking-widest text-white uppercase">SCORE TO WIN</span>
+            </div>
+            <div class="flex bg-[#003d30]/90 border border-[#015e49] p-1 rounded-xl w-full max-w-[320px] justify-between shadow-inner">
+                <button id="btn-score-50" onclick="setScoreToWin(50)" class="flex-1 py-2 px-4 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">50</button>
+                <button id="btn-score-100" onclick="setScoreToWin(100)" class="flex-1 py-2 px-4 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">100</button>
+                <button id="btn-score-150" onclick="setScoreToWin(150)" class="flex-1 py-2 px-4 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">150</button>
+            </div>
+        </div>
+
+        <!-- Coins Stake Panel -->
+        <div class="flex-1 flex flex-col items-center gap-2">
+            <div class="flex items-center gap-1.5 mb-1 select-none">
+                <span class="material-icons text-yellow-300 text-sm animate-pulse">toll</span>
+                <span class="text-[12px] font-display font-black tracking-widest text-white uppercase">COINS</span>
+            </div>
+            <div class="flex bg-[#003d30]/90 border border-[#015e49] p-1 rounded-xl w-full max-w-[420px] justify-between shadow-inner">
+                <button id="btn-stake-100" onclick="setCoinsStake(100)" class="flex-1 py-2 px-3 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">100</button>
+                <button id="btn-stake-1000" onclick="setCoinsStake(1000)" class="flex-1 py-2 px-3 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">1.000</button>
+                <button id="btn-stake-5000" onclick="setCoinsStake(5000)" class="flex-1 py-2 px-3 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">5.000</button>
+                <button id="btn-stake-10000" onclick="setCoinsStake(10000)" class="flex-1 py-2 px-3 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">10.000</button>
+            </div>
+        </div>
+
+        <!-- Players Count Panel -->
+        <div class="flex-1 flex flex-col items-center gap-2">
+            <div class="flex items-center gap-1.5 mb-1 select-none">
+                <span class="material-icons text-white text-sm">groups</span>
+                <span class="text-[12px] font-display font-black tracking-widest text-white uppercase">PLAYERS</span>
+            </div>
+            <div class="flex bg-[#003d30]/90 border border-[#015e49] p-1 rounded-xl w-full max-w-[320px] justify-between shadow-inner">
+                <button id="btn-players-2" onclick="setPlayersCount(2)" class="flex-1 py-2 px-4 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">2</button>
+                <button id="btn-players-3" onclick="setPlayersCount(3)" class="flex-1 py-2 px-4 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">3</button>
+                <button id="btn-players-4" onclick="setPlayersCount(4)" class="flex-1 py-2 px-4 text-[#9EE5D4] hover:text-white font-bold text-xs font-mono transition-all bg-transparent border-none cursor-pointer">4</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Matchmaking and Private Room Action Area -->
+    <div class="relative z-20 flex flex-col md:flex-row justify-center items-center gap-4 w-full max-w-[98%] mx-auto py-6">
+        <!-- Quick Play Button -->
+        <button onclick="findMatch()" class="w-full md:w-auto py-4 px-10 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-black uppercase tracking-wider text-xs md:text-sm rounded-2xl transition-all shadow-[0_6px_20px_rgba(16,185,129,0.3)] hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+            <span class="material-icons text-sm md:text-lg">play_arrow</span>
+            <span>CARI PERTANDINGAN (QUICK PLAY)</span>
+        </button>
+
+        <!-- Or Divider -->
+        <div class="flex items-center gap-2 text-gray-500 font-mono text-[10px] md:text-xs">
+            <div class="w-8 h-[1px] bg-white/10"></div>
+            <span>ATAU</span>
+            <div class="w-8 h-[1px] bg-white/10"></div>
+        </div>
+
+        <!-- Private Room controls -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 bg-slate-950/80 border border-cyan-500/20 px-5 py-3 rounded-2xl shadow-xl w-full md:w-auto">
+            <button onclick="createPrivateRoom()" class="w-full sm:w-auto py-2.5 px-5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black uppercase tracking-wider text-[10px] md:text-xs rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
+                <span class="material-icons text-xs">group_add</span>
+                <span>BUAT ROOM PRIVATE</span>
+            </button>
+            <div class="hidden sm:block h-6 w-[1px] bg-white/10"></div>
+            <div class="flex w-full sm:w-auto gap-2">
+                <input type="text" id="roomCodeInput" placeholder="KODE ROOM (6 DIGIT)" class="flex-1 bg-black/40 border border-white/10 text-white font-mono text-center text-xs md:text-sm rounded-xl py-2 px-3 focus:outline-none focus:border-cyan-400 w-36 uppercase placeholder:text-gray-600" maxlength="6">
+                <button onclick="joinPrivateRoom()" class="py-2.5 px-5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-black uppercase tracking-wider text-[10px] md:text-xs rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
+                    <span class="material-icons text-xs">login</span>
+                    <span>GABUNG</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spacer for Bottom HUD Bar -->
+    <div class="h-20 md:h-24 w-full shrink-0"></div>
+</div>

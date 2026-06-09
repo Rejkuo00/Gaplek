@@ -1,0 +1,452 @@
+/* Custom premium overrides for dashboard - Digital Gaming Style */
+
+/* Scanline overlay for arcade/console vibe */
+.body-dashboard::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+    z-index: 99;
+    background-size: 100% 3px, 3px 100%;
+    pointer-events: none;
+    opacity: 0.35;
+}
+
+/* Sci-fi Tech Grid */
+.body-dashboard {
+    background-color: #03050d;
+    background-image: 
+        linear-gradient(rgba(99, 102, 241, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.02) 1px, transparent 1px),
+        radial-gradient(circle at 50% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 60%),
+        radial-gradient(circle at 10% 80%, rgba(212, 175, 55, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.05) 0%, transparent 40%);
+    background-size: 30px 30px, 30px 30px, 100% 100%, 100% 100%, 100% 100%;
+    position: relative;
+}
+
+/* Sidebar Redesign - Tech Bracket Look */
+aside.glass-card {
+    background: rgba(6, 8, 18, 0.85);
+    border-right: 1px solid rgba(99, 102, 241, 0.15);
+    box-shadow: 15px 0 40px rgba(0, 0, 0, 0.8), inset -1px 0 0 rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(25px);
+}
+
+.nav-item {
+    border-radius: 8px;
+    margin: 6px 16px;
+    padding: 12px 20px;
+    border-left: 3px solid transparent;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 0;
+}
+
+.nav-item:hover::before {
+    opacity: 1;
+}
+
+.nav-item:hover {
+    color: #fff;
+    transform: translateX(4px);
+    border-left-color: rgba(99, 102, 241, 0.5);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+.nav-item.active {
+    background: linear-gradient(90deg, rgba(6, 182, 212, 0.15) 0%, rgba(6, 182, 212, 0.01) 100%);
+    color: #22d3ee !important;
+    border-left: 3px solid #06b6d4;
+    box-shadow: inset 5px 0 20px rgba(6, 182, 212, 0.05), 0 0 15px rgba(6, 182, 212, 0.1);
+    text-shadow: 0 0 10px rgba(34, 211, 238, 0.4);
+}
+
+.nav-item.active span.material-icons {
+    color: #22d3ee;
+    animation: pulseGlowCyan 2s infinite alternate ease-in-out;
+}
+
+@keyframes pulseGlowCyan {
+    0% { filter: drop-shadow(0 0 2px rgba(6, 182, 212, 0.2)); }
+    100% { filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.8)); }
+}
+
+/* Header HUD */
+header.glass-card {
+    background: rgba(6, 8, 18, 0.7);
+    border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+    backdrop-filter: blur(20px);
+}
+
+.gold-text {
+    color: #f3c63f;
+    text-shadow: 0 0 12px rgba(243, 198, 63, 0.45);
+}
+
+.emerald-text {
+    color: #06b6d4;
+    text-shadow: 0 0 12px rgba(6, 182, 212, 0.45);
+}
+
+/* Sci-Fi Panels */
+.glass-card {
+    background: rgba(10, 14, 28, 0.7);
+    border: 1px solid rgba(99, 102, 241, 0.12);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+}
+
+.glass-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 6px; height: 6px;
+    border-top: 2px solid rgba(99, 102, 241, 0.4);
+    border-left: 2px solid rgba(99, 102, 241, 0.4);
+    pointer-events: none;
+}
+
+.glass-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0; width: 6px; height: 6px;
+    border-bottom: 2px solid rgba(99, 102, 241, 0.4);
+    border-right: 2px solid rgba(99, 102, 241, 0.4);
+    pointer-events: none;
+}
+
+.glass-card:hover {
+    border-color: rgba(6, 182, 212, 0.3);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 20px rgba(6, 182, 212, 0.05);
+}
+
+/* Cyber gaming inputs & buttons */
+.btn-cyber-primary {
+    background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+    color: white;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    border: 1px solid rgba(6, 182, 212, 0.5);
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    clip-path: polygon(0 0, 90% 0, 100% 30%, 100% 100%, 10% 100%, 0 70%);
+}
+.btn-cyber-primary:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.5);
+    border-color: rgba(6, 182, 212, 0.8);
+}
+
+/* Play button reactor core specific */
+.btn-play-reactor {
+    background: radial-gradient(circle, #1e1b4b 0%, #060814 100%);
+    border: 3px solid rgba(99, 102, 241, 0.3);
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 30px rgba(99, 102, 241, 0.2), inset 0 0 20px rgba(99, 102, 241, 0.4);
+}
+
+.btn-play-reactor::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px dashed rgba(6, 182, 212, 0.4);
+    animation: rotateDashed 15s linear infinite;
+    pointer-events: none;
+}
+
+.btn-play-reactor:hover {
+    transform: scale(1.08);
+    border-color: #06b6d4;
+    box-shadow: 0 0 45px rgba(6, 182, 212, 0.6), inset 0 0 30px rgba(6, 182, 212, 0.3);
+}
+
+.btn-play-reactor:hover .material-icons {
+    transform: scale(1.2) rotate(15deg);
+    color: #22d3ee;
+    text-shadow: 0 0 15px rgba(34, 211, 238, 0.8);
+}
+
+@keyframes rotateDashed {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Game Rarity styling for Shop cards */
+.rarity-common {
+    border-color: rgba(156, 163, 175, 0.2) !important;
+}
+.rarity-common:hover {
+    border-color: rgba(156, 163, 175, 0.5) !important;
+    box-shadow: 0 0 20px rgba(156, 163, 175, 0.2) !important;
+}
+
+.rarity-rare {
+    border-color: rgba(59, 130, 246, 0.2) !important;
+}
+.rarity-rare::after { border-top-color: #3b82f6; border-left-color: #3b82f6; }
+.rarity-rare::before { border-bottom-color: #3b82f6; border-right-color: #3b82f6; }
+.rarity-rare:hover {
+    border-color: rgba(59, 130, 246, 0.6) !important;
+    box-shadow: 0 0 30px rgba(59, 130, 246, 0.3) !important;
+}
+.rarity-tag-rare {
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #60a5fa;
+}
+
+.rarity-epic {
+    border-color: rgba(139, 92, 246, 0.25) !important;
+}
+.rarity-epic::after { border-top-color: #8b5cf6; border-left-color: #8b5cf6; }
+.rarity-epic::before { border-bottom-color: #8b5cf6; border-right-color: #8b5cf6; }
+.rarity-epic:hover {
+    border-color: rgba(139, 92, 246, 0.7) !important;
+    box-shadow: 0 0 35px rgba(139, 92, 246, 0.45) !important;
+}
+.rarity-tag-epic {
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    color: #a78bfa;
+}
+
+.rarity-legendary {
+    border-color: rgba(245, 158, 11, 0.3) !important;
+}
+.rarity-legendary::after { border-top-color: #f59e0b; border-left-color: #f59e0b; }
+.rarity-legendary::before { border-bottom-color: #f59e0b; border-right-color: #f59e0b; }
+.rarity-legendary:hover {
+    border-color: rgba(245, 158, 11, 0.8) !important;
+    box-shadow: 0 0 40px rgba(245, 158, 11, 0.5) !important;
+}
+.rarity-tag-legendary {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+    animation: textFlicker 3s infinite alternate;
+}
+
+@keyframes textFlicker {
+    0%, 100% { text-shadow: 0 0 4px rgba(251, 191, 36, 0.3); }
+    50% { text-shadow: 0 0 12px rgba(251, 191, 36, 0.8); }
+}
+
+/* Radar Pulse animations for Matchmaking */
+.radar-sweep {
+    background: conic-gradient(from 0deg, rgba(6, 182, 212, 0.15) 0deg, transparent 90deg, transparent 360deg);
+    animation: radarSweep 4s linear infinite;
+    transform-origin: center;
+}
+
+@keyframes radarSweep {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Hologram grid layout for statistics and matches */
+.holo-grid {
+    background-image: radial-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 0);
+    background-size: 8px 8px;
+}
+
+/* Custom Status Dot Pulse */
+.status-dot-pulse {
+    position: relative;
+    display: inline-flex;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #06b6d4;
+}
+.status-dot-pulse::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: #06b6d4;
+    animation: pulseDot 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulseDot {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(3.5); opacity: 0; }
+}
+
+/* Leaderboard Rank Badges */
+.rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-weight: 800;
+}
+.rank-1 {
+    background: linear-gradient(135deg, #fef08a 0%, #ca8a04 100%);
+    color: #451a03;
+    box-shadow: 0 0 15px rgba(202, 138, 4, 0.6);
+}
+.rank-2 {
+    background: linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%);
+    color: #111827;
+    box-shadow: 0 0 15px rgba(156, 163, 175, 0.4);
+}
+.rank-3 {
+    background: linear-gradient(135deg, #fed7aa 0%, #ea580c 100%);
+    color: #431407;
+    box-shadow: 0 0 15px rgba(234, 88, 12, 0.4);
+}
+
+/* ==========================================================================
+   HIGH-TECH RADAR ANIMATIONS
+   ========================================================================== */
+.radar-ring-1 {
+    animation: rotateCW 24s linear infinite;
+    transform-origin: center;
+}
+.radar-ring-2 {
+    animation: rotateCCW 18s linear infinite;
+    transform-origin: center;
+}
+.radar-pulse-wave {
+    animation: pulseWave 2.2s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+    transform-origin: center;
+}
+
+@keyframes rotateCW {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes rotateCCW {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+@keyframes pulseWave {
+    0% { transform: scale(0.65); opacity: 0.9; }
+    100% { transform: scale(1.35); opacity: 0; }
+}
+
+/* ==========================================================================
+   MATCHMAKING PORTRAIT CAPSULES
+   ========================================================================== */
+.match-capsule {
+    width: 76px;
+    height: 104px;
+    background: linear-gradient(180deg, rgba(6, 182, 212, 0.03) 0%, rgba(99, 102, 241, 0.03) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+@media (min-width: 768px) {
+    .match-capsule {
+        width: 90px;
+        height: 124px;
+    }
+}
+
+.match-capsule.ready {
+    border-color: rgba(6, 182, 212, 0.5);
+    background: linear-gradient(180deg, rgba(6, 182, 212, 0.12) 0%, rgba(99, 102, 241, 0.12) 100%);
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.2), inset 0 0 10px rgba(6, 182, 212, 0.05);
+}
+
+.match-capsule.open {
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.capsule-scanner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(6, 182, 212, 0.15);
+    border-top-color: rgba(6, 182, 212, 0.85);
+    border-radius: 50%;
+    animation: spinCapsule 1.2s linear infinite;
+    box-shadow: 0 0 8px rgba(6, 182, 212, 0.3);
+}
+
+@keyframes spinCapsule {
+    to { transform: rotate(360deg); }
+}
+
+.holo-text-glow {
+    text-shadow: 0 0 8px rgba(6, 182, 212, 0.8), 0 0 15px rgba(6, 182, 212, 0.3);
+}
+
+/* Bottom Navigation overrides for clean portrait/landscape layout */
+.bottom-nav-bar .nav-item {
+    margin: 0 !important;
+    padding: 8px 4px !important;
+    border-left: none !important;
+    border-bottom: 3px solid transparent !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    color: #9ca3af; /* text-gray-400 */
+}
+
+.bottom-nav-bar .nav-item::before {
+    display: none !important;
+}
+
+.bottom-nav-bar .nav-item:hover {
+    transform: translateY(-2px) !important;
+    border-bottom-color: rgba(99, 102, 241, 0.5) !important;
+    color: #fff !important;
+}
+
+.bottom-nav-bar .nav-item.active {
+    background: linear-gradient(0deg, rgba(6, 182, 212, 0.1) 0%, transparent 100%) !important;
+    border-bottom: 3px solid #06b6d4 !important;
+    color: #22d3ee !important;
+    text-shadow: 0 0 8px rgba(34, 211, 238, 0.4) !important;
+}
+
+/* Conic Wheel classes for Lucky Spin minigame */
+.bg-conic-wheel {
+    background: conic-gradient(
+        #ef4444 0deg 60deg, 
+        #f59e0b 60deg 120deg, 
+        #10b981 120deg 180deg, 
+        #3b82f6 180deg 240deg, 
+        #8b5cf6 240deg 300deg, 
+        #ec4899 300deg 360deg
+    );
+}
+.animate-spin-slow {
+    animation: spin 8s linear infinite;
+}
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.wheel-spinning {
+    transition: transform 3s cubic-bezier(0.1, 0.8, 0.1, 1);
+}
